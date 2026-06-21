@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question Worth Asking</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --card-bg: rgba(255, 255, 255, 0.45);
+            --card-border: rgba(255, 255, 255, 0.4);
+            --text-color: #4a3b52;
+            --accent-color: #6c5ce7;
+            --accent-hover: #5b4bc4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 450px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .step.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 35px;
+            border: 1px solid var(--card-border);
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--text-color);
+            font-weight: 500;
+            outline: none;
+            z-index: 10;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        button.primary {
+            background: var(--text-color);
+            color: white;
+        }
+
+        button.primary:hover {
+            background: #35293c;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Calendar Styles */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 100%);
+            width: 100%;
+            gap: 5px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            width: 100%;
+            gap: 5px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .calendar-cells {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            width: 100%;
+            gap: 8px;
+        }
+
+        .cell {
+            padding: 10px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .cell:hover:not(.empty) {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .cell.selected {
+            background: var(--text-color) !important;
+            color: white;
+        }
+
+        .cell.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        /* Time Options */
+        .time-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .time-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--card-border);
+            padding: 15px 20px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-card:hover {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .time-card.selected {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: var(--text-color);
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* Food Grid */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .food-item {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid var(--card-border);
+            padding: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .food-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .food-item.selected {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: var(--text-color);
+            transform: scale(1.03);
+        }
+
+        .food-icon {
+            font-size: 1.6rem;
+        }
+
+        .food-summary {
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            min-height: 20px;
+        }
+
+        /* Summary Dashboard */
+        .summary-box {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .summary-item {
+            margin-bottom: 15px;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .romantic-quote {
+            font-size: 0.95rem;
+            font-style: italic;
+            line-height: 1.4;
+            margin: 15px 0;
+            text-align: center;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 15px;
+        }
+
+        /* Heart Icon Decoration */
+        .heart-icon {
+            color: #ff7675;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="step-1" class="step active">
+            <div class="heart-icon">❤️</div>
+            <h1>Will you go on a date with me?</h1>
+            <p class="subtitle">A Question Worth Asking</p>
+            <div class="btn-group">
+                <button class="primary" onclick="nextStep(2)">Yes</button>
+                <button id="no-btn" onmouseover="evadeButton()">No</button>
+            </div>
+        </div>
+
+        <div id="step-2" class="step">
+            <h1>When are you free?</h1>
+            <p class="subtitle">Pick a Date</p>
+            
+            <div class="calendar-header">
+                <span>&lt;</span>
+                <span>JUNE 2026</span>
+                <span>&gt;</span>
+            </div>
+            <div class="calendar-days">
+                <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+            <div class="calendar-cells" id="calendar-cells">
+                </div>
+
+            <div class="btn-group">
+                <button class="primary" id="date-next" disabled onclick="nextStep(3)">Next Step</button>
+            </div>
+        </div>
+
+        <div id="step-3" class="step">
+            <h1>What time?</h1>
+            <p class="subtitle">Choose your hour</p>
+            
+            <div class="time-options">
+                <div class="time-card" onclick="selectTime(this, 'Evening', '7:00 PM')">
+                    <span>Evening</span>
+                    <strong>7:00 PM</strong>
+                </div>
+                <div class="time-card" onclick="selectTime(this, 'Night', '8:30 PM')">
+                    <span>Night</span>
+                    <strong>8:30 PM</strong>
+                </div>
+                <div class="time-card" onclick="selectTime(this, 'Late Night', '10:00 PM')">
+                    <span>Late Night</span>
+                    <strong>10:00 PM</strong>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="primary" id="time-next" disabled onclick="nextStep(4)">Next Step</button>
+            </div>
+        </div>
+
+        <div id="step-4" class="step">
+            <h1>What are we feeling?</h1>
+            <p class="subtitle">Pick one or more</p>
+            
+            <div class="food-grid">
+                <div class="food-item" onclick="toggleFood(this, 'Sushi')">
+                    <span class="food-icon">🍣</span><span>Sushi</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Pasta')">
+                    <span class="food-icon">🍝</span><span>Pasta</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Pizza')">
+                    <span class="food-icon">🍕</span><span>Pizza</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Biryani')">
+                    <span class="food-icon">🍲</span><span>Biryani</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Kababs')">
+                    <span class="food-icon">🍢</span><span>Kababs</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Tacos')">
+                    <span class="food-icon">🌮</span><span>Tacos</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Ramen')">
+                    <span class="food-icon">🍜</span><span>Ramen</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Burgers')">
+                    <span class="food-icon">🍔</span><span>Burgers</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this, 'Desserts')">
+                    <span class="food-icon">🍰</span><span>Desserts</span>
+                </div>
+            </div>
+
+            <div class="food-summary" id="food-summary-text">Select what you're craving</div>
+
+            <div class="btn-group">
+                <button class="primary" id="food-next" disabled onclick="finalizeDate()">Let's go ✨</button>
+            </div>
+        </div>
+
+        <div id="step-5" class="step">
+            <div class="heart-icon">✨</div>
+            <h1>It's a date.</h1>
+            <p class="subtitle">Something wonderful awaits</p>
+
+            <div class="summary-box">
+                <div class="summary-item">
+                    <div class="summary-label">When</div>
+                    <div class="summary-value" id="final-date">Saturday, June 20</div>
+                    <div class="summary-value" id="final-time" style="font-size: 1rem; font-weight: normal; margin-top: 2px;">7:00 PM</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">What We're Having</div>
+                    <div class="summary-value" id="final-food">Biryani & Kababs & Desserts</div>
+                </div>
+                <div class="romantic-quote">
+                    ✦ Every great love story has a first evening. This is ours.
+                </div>
+            </div>
+
+            <button class="primary" style="width: 100%;" onclick="bookDate()">ADD TO CALENDAR & SEND EMAIL</button>
+        </div>
+
+    </div>
+
+    <script>
+        // State variables to hold answers
+        let selectedDate = null;
+        let selectedTimeLabel = '';
+        let selectedTimeValue = '';
+        let selectedFoods = [];
+
+        // Wizard navigation logic
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+        }
+
+        // Fun interactive feature: Making the 'No' button run away
+        function evadeButton() {
+            const noBtn = document.getElementById('no-btn');
+            
+            // Get container bounds to keep the button inside it roughly
+            const container = document.querySelector('.container');
+            const rect = container.getBoundingClientRect();
+            
+            // Generate random positions within a safe area
+            const maxRight = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxBottom = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            const x = Math.random() * (maxRight - 20) + 20;
+            const y = Math.random() * (maxBottom - 20) + 20;
+            
+            noBtn.style.position = 'fixed'; // Use fixed so it moves relative to viewport
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        // Generate June 2026 Calendar dynamically
+        function generateCalendar() {
+            const cellsContainer = document.getElementById('calendar-cells');
+            // June 2026 starts on a Monday (offset 1 for Sunday)
+            const startDayOffset = 1; 
+            const totalDays = 30;
+
+            for (let i = 0; i < startDayOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.classList.add('cell', 'empty');
+                cellsContainer.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.classList.add('cell');
+                dayCell.innerText = day;
+                dayCell.onclick = () => selectDate(dayCell, day);
+                cellsContainer.appendChild(dayCell);
+            }
+        }
+
+        function selectDate(element, day) {
+            document.querySelectorAll('.calendar-cells .cell').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            const dayOfWeek = new Date(2026, 5, day).toLocaleDateString('en-US', { weekday: 'long' });
+            selectedDate = `${dayOfWeek}, June ${day}`;
+            document.getElementById('date-next').disabled = false;
+        }
+
+        // Handle Time Slot Selection
+        function selectTime(element, label, value) {
+            document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            selectedTimeLabel = label;
+            selectedTimeValue = value;
+            document.getElementById('time-next').disabled = false;
+        }
+
+        // Handle Food Tags Grid
+        function toggleFood(element, foodName) {
+            element.classList.toggle('selected');
+            
+            if (selectedFoods.includes(foodName)) {
+                selectedFoods = selectedFoods.filter(f => f !== foodName);
+            } else {
+                selectedFoods.push(foodName);
+            }
+
+            const summaryText = document.getElementById('food-summary-text');
+            if (selectedFoods.length > 0) {
+                summaryText.innerHTML = `${selectedFoods.join(' + ')} — <span style="font-weight:600;">bold choice!</span>`;
+                document.getElementById('food-next').disabled = false;
+            } else {
+                summaryText.innerText = "Select what you're craving";
+                document.getElementById('food-next').disabled = true;
+            }
+        }
+
+        // Render the customized final invitation dashboard
+        function finalizeDate() {
+            document.getElementById('final-date').innerText = selectedDate;
+            document.getElementById('final-time').innerText = selectedTimeValue;
+            document.getElementById('final-food').innerText = selectedFoods.join(' & ');
+            nextStep(5);
+        }
+
+        // Trigger Email and Calendar logic
+        function bookDate() {
+            const foodString = selectedFoods.join(' & ');
+            
+            // 1. Generate Google Calendar Link
+            const eventTitle = encodeURIComponent("Date Night ❤️");
+            const eventDetails = encodeURIComponent(`Can't wait! We are having: ${foodString}`);
+            const eventLocation = encodeURIComponent("To be decided");
+            const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${eventTitle}&details=${eventDetails}&location=${eventLocation}`;
+            
+            // 2. Draft the Email
+            // -----> CHANGE THIS TO YOUR ACTUAL EMAIL <-----
+            const emailTo = "rifatullah21@gmail.com"; 
+            const subject = encodeURIComponent("✨ It's a Date! ✨");
+            const body = encodeURIComponent(`The date is set!\n\nWhen: ${selectedDate} at ${selectedTimeValue}\nWhat we're having: ${foodString}\n\nSee you then! ❤️`);
+            const mailtoUrl = `mailto:${emailTo}?subject=${subject}&body=${body}`;
+
+            // Open Calendar in new tab
+            window.open(googleCalUrl, '_blank');
+            
+            // Open default mail client in the current window
+            window.location.href = mailtoUrl;
+        }
+
+        // Initialize App components on mount
+        generateCalendar();
+    </script>
+</body>
+</html>
